@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { buses } from "@/lib/mock-data";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import BookingStepper from "@/components/booking-stepper";
 import {
   CreditCard,
   Smartphone,
@@ -20,6 +23,8 @@ import {
   MapPin,
   Bus,
   Armchair,
+  IndianRupee,
+  Info,
 } from "lucide-react";
 
 const popularBanks = [
@@ -47,7 +52,7 @@ export default function Payment() {
 
   const busId = params.get("busId") || "";
   const seatsParam = params.get("seats") || "";
-  const totalAmount = params.get("totalAmount") || "0";
+  const totalAmount = parseInt(params.get("totalAmount") || "0");
   const seatNumbers = seatsParam.split(",").filter(Boolean);
 
   const bus = buses.find((b) => b.id === busId);
@@ -57,9 +62,15 @@ export default function Payment() {
   const [selectedBank, setSelectedBank] = useState("");
   const [selectedWallet, setSelectedWallet] = useState("");
 
+  const baseFare = totalAmount;
+  const serviceFee = seatNumbers.length * 25;
+  const gst = Math.round((baseFare + serviceFee) * 0.05);
+  const discount = couponApplied ? Math.min(200, Math.round(baseFare * 0.1)) : 0;
+  const finalAmount = baseFare + serviceFee + gst - discount;
+
   const handlePay = () => {
     setLocation(
-      `/confirmation?busId=${busId}&seats=${seatsParam}&totalAmount=${totalAmount}`
+      `/confirmation?busId=${busId}&seats=${seatsParam}&totalAmount=${finalAmount}`
     );
   };
 
@@ -70,8 +81,11 @@ export default function Payment() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto p-4 space-y-6">
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar showBack />
+      <BookingStepper currentStep={2} />
+
+      <div className="flex-1 max-w-3xl mx-auto p-4 space-y-6 w-full">
         <div className="flex items-center gap-2">
           <CreditCard className="text-muted-foreground" />
           <h1 className="text-2xl font-bold" data-testid="text-page-title">
@@ -117,12 +131,39 @@ export default function Payment() {
                 ))}
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-price-breakdown">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2 flex-wrap">
+              <IndianRupee className="h-4 w-4" />
+              Price Breakdown
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Base Fare ({seatNumbers.length} seat{seatNumbers.length > 1 ? "s" : ""})</span>
+              <span data-testid="text-base-fare">Rs. {baseFare}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Service Fee (Rs. 25 x {seatNumbers.length})</span>
+              <span data-testid="text-service-fee">Rs. {serviceFee}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">GST (5%)</span>
+              <span data-testid="text-gst">Rs. {gst}</span>
+            </div>
+            {couponApplied && (
+              <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
+                <span>Coupon Discount</span>
+                <span data-testid="text-discount">- Rs. {discount}</span>
+              </div>
+            )}
             <Separator />
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-muted-foreground">Total Amount</span>
-              <span className="text-lg font-bold" data-testid="text-total-amount">
-                Rs. {totalAmount}
-              </span>
+            <div className="flex justify-between font-bold">
+              <span>Total Amount</span>
+              <span data-testid="text-total-amount">Rs. {finalAmount}</span>
             </div>
           </CardContent>
         </Card>
@@ -153,7 +194,7 @@ export default function Payment() {
                 className="text-sm text-green-600 dark:text-green-400 mt-2"
                 data-testid="text-coupon-applied"
               >
-                Coupon applied successfully!
+                Coupon applied! You saved Rs. {discount}
               </p>
             )}
           </CardContent>
@@ -237,34 +278,10 @@ export default function Payment() {
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">Or pay using</p>
                   <div className="flex gap-2 flex-wrap">
-                    <Badge
-                      variant="outline"
-                      className="cursor-pointer"
-                      data-testid="badge-gpay"
-                    >
-                      GPay
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className="cursor-pointer"
-                      data-testid="badge-phonepe"
-                    >
-                      PhonePe
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className="cursor-pointer"
-                      data-testid="badge-paytm"
-                    >
-                      Paytm
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className="cursor-pointer"
-                      data-testid="badge-bhim"
-                    >
-                      BHIM
-                    </Badge>
+                    <Badge variant="outline" className="cursor-pointer" data-testid="badge-gpay">GPay</Badge>
+                    <Badge variant="outline" className="cursor-pointer" data-testid="badge-phonepe">PhonePe</Badge>
+                    <Badge variant="outline" className="cursor-pointer" data-testid="badge-paytm">Paytm</Badge>
+                    <Badge variant="outline" className="cursor-pointer" data-testid="badge-bhim">BHIM</Badge>
                   </div>
                 </div>
               </TabsContent>
@@ -276,9 +293,7 @@ export default function Payment() {
                     <Card
                       key={bank}
                       className={`cursor-pointer p-3 hover-elevate ${
-                        selectedBank === bank
-                          ? "ring-2 ring-primary"
-                          : ""
+                        selectedBank === bank ? "ring-2 ring-primary" : ""
                       }`}
                       onClick={() => setSelectedBank(bank)}
                       data-testid={`card-bank-${bank.replace(/\s+/g, "-").toLowerCase()}`}
@@ -299,9 +314,7 @@ export default function Payment() {
                     <Card
                       key={wallet}
                       className={`cursor-pointer p-3 hover-elevate ${
-                        selectedWallet === wallet
-                          ? "ring-2 ring-primary"
-                          : ""
+                        selectedWallet === wallet ? "ring-2 ring-primary" : ""
                       }`}
                       onClick={() => setSelectedWallet(wallet)}
                       data-testid={`card-wallet-${wallet.replace(/\s+/g, "-").toLowerCase()}`}
@@ -325,10 +338,12 @@ export default function Payment() {
           onClick={handlePay}
         >
           <Lock className="mr-1" />
-          Pay Rs. {totalAmount}
+          Pay Rs. {finalAmount}
           <ArrowRight />
         </Button>
       </div>
+
+      <Footer />
     </div>
   );
 }

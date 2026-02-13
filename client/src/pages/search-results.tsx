@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import {
   Star,
   Clock,
@@ -23,8 +25,9 @@ import {
   Cookie,
   BookOpen,
   ChevronDown,
+  XCircle,
 } from "lucide-react";
-import { buses } from "@/lib/mock-data";
+import { buses, popularRoutes } from "@/lib/mock-data";
 
 type SortOption = "price-asc" | "rating" | "departure" | "duration";
 
@@ -69,6 +72,7 @@ function FilterContent({
   minRating,
   setMinRating,
   priceRange,
+  onClearAll,
 }: {
   selectedTypes: string[];
   setSelectedTypes: (v: string[]) => void;
@@ -77,6 +81,7 @@ function FilterContent({
   minRating: number;
   setMinRating: (v: number) => void;
   priceRange: { min: number; max: number };
+  onClearAll: () => void;
 }) {
   const toggleType = (type: string) => {
     setSelectedTypes(
@@ -94,8 +99,22 @@ function FilterContent({
     );
   };
 
+  const hasFilters = selectedTypes.length > 0 || selectedTimes.length > 0 || minRating > 0;
+
   return (
     <div className="space-y-6">
+      {hasFilters && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onClearAll}
+          className="w-full justify-center text-xs"
+          data-testid="button-clear-filters"
+        >
+          <XCircle className="h-3.5 w-3.5" />
+          Clear All Filters
+        </Button>
+      )}
       <div>
         <h3 className="font-semibold text-sm mb-3" data-testid="filter-heading-bus-type">Bus Type</h3>
         <div className="space-y-2">
@@ -244,9 +263,16 @@ export default function SearchResults() {
     duration: "Duration",
   };
 
+  const clearAllFilters = () => {
+    setSelectedTypes([]);
+    setSelectedTimes([]);
+    setMinRating(0);
+  };
+
   return (
-    <div className="min-h-screen bg-background" data-testid="page-search-results">
-      <div className="bg-card border-b sticky top-0 z-50">
+    <div className="min-h-screen bg-background flex flex-col" data-testid="page-search-results">
+      <Navbar showBack />
+      <div className="bg-card border-b sticky top-14 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-sm flex-wrap" data-testid="search-summary">
@@ -301,6 +327,7 @@ export default function SearchResults() {
                       minRating={minRating}
                       setMinRating={setMinRating}
                       priceRange={priceRange}
+                      onClearAll={clearAllFilters}
                     />
                   </div>
                 </SheetContent>
@@ -355,6 +382,7 @@ export default function SearchResults() {
                   minRating={minRating}
                   setMinRating={setMinRating}
                   priceRange={priceRange}
+                  onClearAll={clearAllFilters}
                 />
               </CardContent>
             </Card>
@@ -369,6 +397,33 @@ export default function SearchResults() {
                   <p className="text-sm text-muted-foreground mt-1">
                     Try adjusting your search or filters
                   </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-4"
+                    onClick={clearAllFilters}
+                    data-testid="button-clear-empty-filters"
+                  >
+                    Clear Filters
+                  </Button>
+                  <div className="mt-6 text-left">
+                    <p className="text-sm font-medium mb-3">Try these popular routes:</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {popularRoutes.slice(0, 4).map((route, i) => (
+                        <Button
+                          key={i}
+                          variant="outline"
+                          size="sm"
+                          className="justify-start"
+                          onClick={() => setLocation(`/search?from=${encodeURIComponent(route.from)}&to=${encodeURIComponent(route.to)}&date=${date}`)}
+                          data-testid={`button-suggested-route-${i}`}
+                        >
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                          {route.from} to {route.to}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             ) : (
@@ -477,6 +532,7 @@ export default function SearchResults() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Link } from "wouter";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 import {
   Bus,
   MapPin,
@@ -16,7 +17,7 @@ import {
   Headphones,
   Tag,
   Ticket,
-  Settings,
+  ArrowLeftRight,
 } from "lucide-react";
 import { popularCities, popularRoutes, offers } from "@/lib/mock-data";
 
@@ -39,6 +40,11 @@ export default function Home() {
     );
   }
 
+  function handleSwapCities() {
+    setFromCity(toCity);
+    setToCity(fromCity);
+  }
+
   function handleRouteClick(from: string, to: string) {
     setLocation(
       `/search?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`
@@ -46,23 +52,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <nav className="bg-white dark:bg-card border-b sticky top-0 z-50" data-testid="main-navbar">
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between gap-4 h-14">
-          <Link href="/" className="flex items-center gap-2" data-testid="link-home-logo">
-            <Bus className="w-6 h-6 text-primary" />
-            <span className="font-sans font-bold text-lg">BusBooking</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/admin">
-              <Button variant="ghost" size="sm" data-testid="link-admin-panel">
-                <Settings className="h-4 w-4" />
-                Admin
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
 
       <section
         data-testid="hero-section"
@@ -93,7 +84,7 @@ export default function Home() {
             className="max-w-4xl mx-auto"
           >
             <CardContent className="p-4 md:p-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_1fr_auto] gap-3 items-end">
                 <div className="space-y-1.5">
                   <label
                     htmlFor="from-city"
@@ -115,6 +106,18 @@ export default function Home() {
                       <option key={city} value={city} />
                     ))}
                   </datalist>
+                </div>
+
+                <div className="flex items-end justify-center">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleSwapCities}
+                    data-testid="button-swap-cities"
+                    className="mb-0"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </Button>
                 </div>
 
                 <div className="space-y-1.5">
@@ -353,23 +356,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer
-        data-testid="footer-section"
-        className="border-t py-8 mt-4"
-      >
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <Bus className="w-5 h-5 text-primary" />
-            <span className="font-sans font-bold text-lg">BusBooking</span>
-          </div>
-          <p className="text-sm text-muted-foreground mb-3">
-            Book bus tickets online across 2500+ cities in India
-          </p>
-          <Link href="/admin" className="text-sm text-muted-foreground underline" data-testid="link-footer-admin">
-            Admin Panel
-          </Link>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -4,7 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
 import { buses } from "@/lib/mock-data";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import BookingStepper from "@/components/booking-stepper";
 import {
   CheckCircle,
   Download,
@@ -22,6 +26,7 @@ import {
 export default function Confirmation() {
   const search = useSearch();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const params = new URLSearchParams(search);
 
   const busId = params.get("busId") || "";
@@ -61,8 +66,11 @@ export default function Confirmation() {
   });
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto p-4 space-y-6">
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <BookingStepper currentStep={3} />
+
+      <div className="flex-1 max-w-3xl mx-auto p-4 space-y-6 w-full">
         <div className="flex flex-col items-center text-center space-y-3 py-6">
           <div className="relative">
             <div className="h-20 w-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center animate-bounce">
@@ -242,7 +250,7 @@ export default function Confirmation() {
             data-testid="button-download-ticket"
             variant="outline"
             className="flex-1"
-            onClick={() => {}}
+            onClick={() => toast({ title: "Download feature coming soon!", description: "Your e-ticket will be sent to your registered email." })}
           >
             <Download className="mr-1" />
             Download Ticket
@@ -262,13 +270,15 @@ export default function Confirmation() {
             data-testid="button-track-bus"
             variant="ghost"
             className="text-muted-foreground"
-            onClick={() => {}}
+            onClick={() => setLocation("/bus-tracking")}
           >
             <Navigation className="mr-1" />
             Track your bus
           </Button>
         </div>
       </div>
+
+      <Footer />
     </div>
   );
 }
