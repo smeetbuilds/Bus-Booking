@@ -119,6 +119,7 @@ export default function BookPage() {
   }
 
   function handleContinue() {
+    if (!bus) return;
     const seatNumbers = selectedSeats.map((s) => s.number).join(",");
     const seatPrices = selectedSeats.map((s) => s.price).join(",");
     const seatIds = selectedSeats.map((s) => s.id).join(",");
