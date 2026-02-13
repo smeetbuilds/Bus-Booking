@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -203,11 +203,18 @@ export default function SearchResults() {
   const to = params.get("to") || "";
   const date = params.get("date") || "";
 
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState<SortOption>("price-asc");
   const [showSortMenu, setShowSortMenu] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(timer);
+  }, [from, to, date]);
 
   const filteredBuses = useMemo(() => {
     let results = buses.filter((bus) => {
@@ -389,7 +396,36 @@ export default function SearchResults() {
           </aside>
 
           <div className="flex-1 space-y-3" data-testid="bus-results-list">
-            {filteredBuses.length === 0 ? (
+            {isLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <Card key={i} data-testid={`skeleton-bus-${i}`}>
+                  <CardContent className="p-4">
+                    <div className="animate-pulse space-y-3">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-muted rounded w-2/3" />
+                          <div className="h-3 bg-muted rounded w-1/3" />
+                        </div>
+                        <div className="h-6 bg-muted rounded w-16" />
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="h-3 bg-muted rounded w-16" />
+                        <div className="h-3 bg-muted rounded w-8" />
+                        <div className="h-3 bg-muted rounded w-16" />
+                        <div className="h-3 bg-muted rounded w-20" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex gap-2">
+                          <div className="h-3 bg-muted rounded w-12" />
+                          <div className="h-3 bg-muted rounded w-12" />
+                        </div>
+                        <div className="h-9 bg-muted rounded w-24" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : filteredBuses.length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center">
                   <Bus className="h-12 w-12 mx-auto text-muted-foreground mb-3" />

@@ -1,4 +1,4 @@
-import { Ticket, IndianRupee, MapPin, Bus, Plus, Gift, Settings, ArrowRight, TrendingUp, TrendingDown, Users } from "lucide-react";
+import { Ticket, IndianRupee, MapPin, Bus, Plus, Gift, Settings, ArrowRight, TrendingUp, TrendingDown, Users, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -80,11 +80,37 @@ const quickActions = [
   { label: "Manage Offers", href: "/admin/offers", icon: Gift },
 ];
 
+function exportReportCSV() {
+  const headers = ["PNR", "Bus", "Route", "Date", "Amount", "Status"];
+  const rows = mockBookings.map((b) => [
+    b.pnr,
+    b.busName,
+    `${b.from} - ${b.to}`,
+    b.date,
+    b.totalAmount.toString(),
+    b.status,
+  ]);
+  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bookings-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminDashboard() {
   return (
     <AdminLayout>
       <div data-testid="admin-dashboard">
-        <h2 className="text-2xl font-bold mb-6" data-testid="text-dashboard-title">Dashboard Overview</h2>
+        <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+          <h2 className="text-2xl font-bold" data-testid="text-dashboard-title">Dashboard Overview</h2>
+          <Button variant="outline" size="sm" onClick={exportReportCSV} data-testid="button-export-report">
+            <Download className="h-4 w-4" />
+            Export Report
+          </Button>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {stats.map((stat) => (

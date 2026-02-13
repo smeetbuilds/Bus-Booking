@@ -12,6 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import BookingStepper from "@/components/booking-stepper";
 import {
   ArrowRight,
   Clock,
@@ -20,6 +23,10 @@ import {
   Bus,
   CircleDot,
   X,
+  ShieldCheck,
+  AlertCircle,
+  ThumbsUp,
+  User,
 } from "lucide-react";
 
 const MAX_SEATS = 6;
@@ -255,9 +262,18 @@ export default function BookPage() {
     );
   }
 
+  const mockReviews = [
+    { name: "Rahul M.", rating: 5, comment: "Very comfortable journey. Clean bus and on-time departure.", date: "2 days ago" },
+    { name: "Priya S.", rating: 4, comment: "Good service. Slightly delayed but comfortable seats.", date: "1 week ago" },
+    { name: "Amit K.", rating: 5, comment: "Best bus operator on this route. Highly recommended!", date: "2 weeks ago" },
+    { name: "Sneha R.", rating: 3, comment: "Average experience. AC could have been better.", date: "3 weeks ago" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto p-4 space-y-4">
+    <div className="min-h-screen bg-background flex flex-col" data-testid="page-book">
+      <Navbar showBack />
+      <div className="max-w-6xl mx-auto p-4 space-y-4 w-full flex-1">
+        <BookingStepper currentStep={0} />
         <Card data-testid="bus-info-header">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 pb-3">
             <div className="space-y-1">
@@ -477,7 +493,83 @@ export default function BookPage() {
             </Card>
           </div>
         </div>
+
+        <Card data-testid="cancellation-policy">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-muted-foreground" />
+              Cancellation Policy
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 text-sm">
+                <AlertCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-medium">Before 24 hours of departure</p>
+                  <p className="text-muted-foreground">Full refund (minus Rs.50 processing fee)</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 text-sm">
+                <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-medium">12-24 hours before departure</p>
+                  <p className="text-muted-foreground">50% refund of ticket fare</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 text-sm">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-medium">Less than 12 hours before departure</p>
+                  <p className="text-muted-foreground">No refund applicable</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="reviews-section">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <ThumbsUp className="w-5 h-5 text-muted-foreground" />
+                Passenger Reviews
+              </CardTitle>
+              <Badge variant="secondary">
+                <Star className="w-3 h-3 mr-1 fill-current" />
+                {bus.rating} / 5
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {mockReviews.map((review, idx) => (
+                <div key={idx} className="flex gap-3" data-testid={`review-${idx}`}>
+                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                    <User className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium">{review.name}</span>
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3 h-3 ${i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs text-muted-foreground">{review.date}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">{review.comment}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
+      <Footer />
     </div>
   );
 }
