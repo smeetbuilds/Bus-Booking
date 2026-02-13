@@ -5,6 +5,8 @@ export interface BusRoute {
   distance: string;
   duration: string;
   basePrice: number;
+  boardingPoints: { name: string; time: string; address: string }[];
+  droppingPoints: { name: string; time: string; address: string }[];
 }
 
 export interface Bus {
@@ -74,16 +76,125 @@ export const popularCities = [
 ];
 
 export const routes: BusRoute[] = [
-  { id: "r1", from: "Mumbai", to: "Pune", distance: "150 km", duration: "3h 30m", basePrice: 350 },
-  { id: "r2", from: "Bangalore", to: "Chennai", distance: "350 km", duration: "6h 00m", basePrice: 650 },
-  { id: "r3", from: "Delhi", to: "Jaipur", distance: "280 km", duration: "5h 30m", basePrice: 550 },
-  { id: "r4", from: "Hyderabad", to: "Bangalore", distance: "570 km", duration: "8h 00m", basePrice: 850 },
-  { id: "r5", from: "Mumbai", to: "Goa", distance: "590 km", duration: "10h 00m", basePrice: 900 },
-  { id: "r6", from: "Chennai", to: "Coimbatore", distance: "505 km", duration: "8h 30m", basePrice: 700 },
-  { id: "r7", from: "Pune", to: "Bangalore", distance: "840 km", duration: "12h 00m", basePrice: 1100 },
-  { id: "r8", from: "Delhi", to: "Chandigarh", distance: "250 km", duration: "5h 00m", basePrice: 500 },
-  { id: "r9", from: "Ahmedabad", to: "Mumbai", distance: "530 km", duration: "8h 30m", basePrice: 750 },
-  { id: "r10", from: "Kolkata", to: "Vizag", distance: "880 km", duration: "14h 00m", basePrice: 1200 },
+  {
+    id: "r1", from: "Mumbai", to: "Pune", distance: "150 km", duration: "3h 30m", basePrice: 350,
+    boardingPoints: [
+      { name: "Dadar", time: "06:00", address: "Dadar TT Circle, Near Dadar Station" },
+      { name: "Sion", time: "06:20", address: "Sion Bus Stop, Eastern Express Highway" },
+      { name: "Vashi", time: "06:50", address: "Vashi Bus Depot, Sector 17" },
+    ],
+    droppingPoints: [
+      { name: "Wakad", time: "09:00", address: "Wakad Bridge, Mumbai-Pune Highway" },
+      { name: "Hinjewadi", time: "09:15", address: "Hinjewadi Phase 1 Gate" },
+      { name: "Shivajinagar", time: "09:30", address: "Shivajinagar Bus Stand" },
+    ],
+  },
+  {
+    id: "r2", from: "Bangalore", to: "Chennai", distance: "350 km", duration: "6h 00m", basePrice: 650,
+    boardingPoints: [
+      { name: "Majestic", time: "22:00", address: "Kempegowda Bus Station, Platform 12" },
+      { name: "Silk Board", time: "22:30", address: "Silk Board Junction, Near Flyover" },
+      { name: "Electronic City", time: "22:50", address: "Infosys Gate, Electronic City" },
+    ],
+    droppingPoints: [
+      { name: "Koyambedu", time: "04:00", address: "CMBT Bus Stand, Koyambedu" },
+      { name: "T Nagar", time: "04:20", address: "Pondy Bazaar, T Nagar" },
+      { name: "Guindy", time: "04:35", address: "Guindy Bus Stop, Anna Salai" },
+    ],
+  },
+  {
+    id: "r3", from: "Delhi", to: "Jaipur", distance: "280 km", duration: "5h 30m", basePrice: 550,
+    boardingPoints: [
+      { name: "Kashmere Gate", time: "06:00", address: "ISBT Kashmere Gate, Gate No. 4" },
+      { name: "Dhaula Kuan", time: "06:30", address: "Dhaula Kuan Metro Station" },
+      { name: "Gurugram", time: "07:00", address: "IFFCO Chowk, Gurugram" },
+    ],
+    droppingPoints: [
+      { name: "Sindhi Camp", time: "11:30", address: "Sindhi Camp Bus Stand, Jaipur" },
+      { name: "MI Road", time: "11:45", address: "MI Road, Near Panch Batti" },
+    ],
+  },
+  {
+    id: "r4", from: "Hyderabad", to: "Bangalore", distance: "570 km", duration: "8h 00m", basePrice: 850,
+    boardingPoints: [
+      { name: "Mahatma Gandhi Bus Station", time: "21:00", address: "MGBS, Imlibun" },
+      { name: "Miyapur", time: "21:30", address: "Miyapur Metro Station" },
+      { name: "Shamshabad", time: "22:00", address: "Near RGI Airport, Shamshabad" },
+    ],
+    droppingPoints: [
+      { name: "Majestic", time: "05:00", address: "Kempegowda Bus Station" },
+      { name: "Silk Board", time: "05:30", address: "Silk Board Junction" },
+    ],
+  },
+  {
+    id: "r5", from: "Mumbai", to: "Goa", distance: "590 km", duration: "10h 00m", basePrice: 900,
+    boardingPoints: [
+      { name: "Dadar", time: "18:00", address: "Dadar TT Circle, Near Station" },
+      { name: "Vashi", time: "18:40", address: "Vashi Bus Depot" },
+      { name: "Panvel", time: "19:15", address: "Panvel Bus Stand, Old Mumbai-Goa Highway" },
+    ],
+    droppingPoints: [
+      { name: "Mapusa", time: "04:00", address: "Mapusa Bus Stand" },
+      { name: "Panjim", time: "04:30", address: "Kadamba Bus Stand, Panjim" },
+      { name: "Margao", time: "05:00", address: "Margao Bus Stand, KTC" },
+    ],
+  },
+  {
+    id: "r6", from: "Chennai", to: "Coimbatore", distance: "505 km", duration: "8h 30m", basePrice: 700,
+    boardingPoints: [
+      { name: "Koyambedu", time: "21:30", address: "CMBT, Koyambedu" },
+      { name: "Tambaram", time: "22:00", address: "Tambaram Bus Stand" },
+    ],
+    droppingPoints: [
+      { name: "Gandhipuram", time: "06:00", address: "Gandhipuram Bus Stand" },
+      { name: "Ukkadam", time: "06:15", address: "Ukkadam Bus Stand" },
+    ],
+  },
+  {
+    id: "r7", from: "Pune", to: "Bangalore", distance: "840 km", duration: "12h 00m", basePrice: 1100,
+    boardingPoints: [
+      { name: "Shivajinagar", time: "17:00", address: "Shivajinagar Bus Stand" },
+      { name: "Swargate", time: "17:30", address: "Swargate Bus Depot" },
+      { name: "Katraj", time: "17:50", address: "Katraj Tunnel, NH4" },
+    ],
+    droppingPoints: [
+      { name: "Majestic", time: "05:00", address: "Kempegowda Bus Station" },
+      { name: "Koramangala", time: "05:20", address: "Koramangala, Sony World Junction" },
+    ],
+  },
+  {
+    id: "r8", from: "Delhi", to: "Chandigarh", distance: "250 km", duration: "5h 00m", basePrice: 500,
+    boardingPoints: [
+      { name: "Kashmere Gate", time: "07:00", address: "ISBT Kashmere Gate" },
+      { name: "Karnal Bypass", time: "08:30", address: "Karnal Bypass, NH1" },
+    ],
+    droppingPoints: [
+      { name: "Sector 17", time: "12:00", address: "ISBT Sector 17, Chandigarh" },
+      { name: "Sector 43", time: "12:15", address: "ISBT Sector 43, Chandigarh" },
+    ],
+  },
+  {
+    id: "r9", from: "Ahmedabad", to: "Mumbai", distance: "530 km", duration: "8h 30m", basePrice: 750,
+    boardingPoints: [
+      { name: "Paldi", time: "20:00", address: "Paldi Bus Stand, Ahmedabad" },
+      { name: "Maninagar", time: "20:20", address: "Maninagar BRTS Stop" },
+    ],
+    droppingPoints: [
+      { name: "Borivali", time: "04:00", address: "Borivali Bus Depot" },
+      { name: "Dadar", time: "04:30", address: "Dadar TT Circle" },
+    ],
+  },
+  {
+    id: "r10", from: "Kolkata", to: "Vizag", distance: "880 km", duration: "14h 00m", basePrice: 1200,
+    boardingPoints: [
+      { name: "Esplanade", time: "16:00", address: "Esplanade Bus Depot, Kolkata" },
+      { name: "Howrah", time: "16:30", address: "Howrah Bus Stand" },
+    ],
+    droppingPoints: [
+      { name: "RTC Complex", time: "06:00", address: "RTC Complex, Vizag" },
+      { name: "Gajuwaka", time: "06:20", address: "Gajuwaka Junction, Vizag" },
+    ],
+  },
 ];
 
 export const buses: Bus[] = [
