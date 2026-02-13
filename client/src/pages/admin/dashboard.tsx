@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Ticket, IndianRupee, MapPin, Bus as BusIcon } from "lucide-react";
+import { Ticket, IndianRupee, MapPin, Bus, Plus, Gift, Settings, ArrowRight, TrendingUp, TrendingDown, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -9,8 +10,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { mockBookings, routes, buses } from "@/lib/mock-data";
+import { Link } from "wouter";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  BarChart,
+  Bar,
+} from "recharts";
+import { mockBookings, routes, buses, popularRoutes } from "@/lib/mock-data";
 import AdminLayout from "./admin-layout";
 
 const statusColors: Record<string, string> = {
@@ -23,10 +39,45 @@ const statusColors: Record<string, string> = {
 const totalRevenue = mockBookings.reduce((sum, b) => sum + b.totalAmount, 0);
 
 const stats = [
-  { title: "Total Bookings", value: mockBookings.length.toString(), icon: Ticket },
-  { title: "Total Revenue", value: `Rs. ${totalRevenue.toLocaleString("en-IN")}`, icon: IndianRupee },
-  { title: "Active Routes", value: routes.length.toString(), icon: MapPin },
-  { title: "Active Buses", value: buses.length.toString(), icon: BusIcon },
+  { title: "Total Bookings", value: mockBookings.length.toString(), icon: Ticket, change: "+12%", changeLabel: "from last month", up: true },
+  { title: "Total Revenue", value: `Rs. ${totalRevenue.toLocaleString("en-IN")}`, icon: IndianRupee, change: "+8%", changeLabel: "from last month", up: true },
+  { title: "Active Routes", value: routes.length.toString(), icon: MapPin, change: "+3%", changeLabel: "from last month", up: true },
+  { title: "Active Buses", value: buses.length.toString(), icon: Bus, change: "-2%", changeLabel: "from last month", up: false },
+];
+
+const monthlyRevenue = [
+  { month: "Aug", revenue: 45000 },
+  { month: "Sep", revenue: 52000 },
+  { month: "Oct", revenue: 48000 },
+  { month: "Nov", revenue: 61000 },
+  { month: "Dec", revenue: 55000 },
+  { month: "Jan", revenue: 72000 },
+];
+
+const bookingStatusData = (() => {
+  const counts: Record<string, number> = { confirmed: 0, pending: 0, completed: 0, cancelled: 0 };
+  mockBookings.forEach((b) => {
+    if (counts[b.status] !== undefined) counts[b.status]++;
+  });
+  return [
+    { name: "Confirmed", value: counts.confirmed, color: "#22c55e" },
+    { name: "Pending", value: counts.pending, color: "#eab308" },
+    { name: "Completed", value: counts.completed, color: "#3b82f6" },
+    { name: "Cancelled", value: counts.cancelled, color: "#ef4444" },
+  ];
+})();
+
+const topRoutes = popularRoutes.slice(0, 5).map((r) => ({
+  name: `${r.from} - ${r.to}`,
+  bookings: r.buses,
+}));
+
+const quickActions = [
+  { label: "Add New Route", href: "/admin/routes", icon: Plus },
+  { label: "Add New Bus", href: "/admin/buses", icon: Bus },
+  { label: "View All Bookings", href: "/admin/bookings", icon: Ticket },
+  { label: "Manage Operators", href: "/admin/operators", icon: Users },
+  { label: "Manage Offers", href: "/admin/offers", icon: Gift },
 ];
 
 export default function AdminDashboard() {
@@ -46,9 +97,102 @@ export default function AdminDashboard() {
                 <div className="text-2xl font-bold" data-testid={`text-stat-value-${stat.title.toLowerCase().replace(/\s+/g, "-")}`}>
                   {stat.value}
                 </div>
+                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1" data-testid={`text-stat-change-${stat.title.toLowerCase().replace(/\s+/g, "-")}`}>
+                  {stat.up ? (
+                    <TrendingUp className="h-3 w-3 text-green-500" />
+                  ) : (
+                    <TrendingDown className="h-3 w-3 text-red-500" />
+                  )}
+                  <span className={stat.up ? "text-green-500" : "text-red-500"}>{stat.change}</span>
+                  {stat.changeLabel}
+                </p>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+          <Card data-testid="card-revenue-chart">
+            <CardHeader>
+              <CardTitle className="text-lg">Monthly Revenue</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={monthlyRevenue}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip formatter={(value: number) => [`Rs. ${value.toLocaleString("en-IN")}`, "Revenue"]} />
+                    <Area type="monotone" dataKey="revenue" stroke="#4ECDC4" fill="#4ECDC4" fillOpacity={0.3} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card data-testid="card-booking-status-chart">
+            <CardHeader>
+              <CardTitle className="text-lg">Booking Status Distribution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={bookingStatusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
+                      {bookingStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+          <Card data-testid="card-popular-routes-chart">
+            <CardHeader>
+              <CardTitle className="text-lg">Popular Routes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={topRoutes} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 12 }} />
+                    <Tooltip />
+                    <Bar dataKey="bookings" fill="hsl(174, 57%, 55%)" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card data-testid="card-quick-actions">
+            <CardHeader>
+              <CardTitle className="text-lg">Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {quickActions.map((action) => (
+                  <Link key={action.label} href={action.href}>
+                    <Button variant="outline" className="w-full justify-between" data-testid={`button-action-${action.label.toLowerCase().replace(/\s+/g, "-")}`}>
+                      <span className="flex items-center gap-2">
+                        <action.icon className="h-4 w-4" />
+                        {action.label}
+                      </span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <Card data-testid="card-recent-bookings">
@@ -68,7 +212,7 @@ export default function AdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockBookings.map((booking) => (
+                {mockBookings.slice(0, 5).map((booking) => (
                   <TableRow key={booking.id} data-testid={`row-booking-${booking.id}`}>
                     <TableCell className="font-mono" data-testid={`text-pnr-${booking.id}`}>{booking.pnr}</TableCell>
                     <TableCell data-testid={`text-bus-${booking.id}`}>{booking.busName}</TableCell>

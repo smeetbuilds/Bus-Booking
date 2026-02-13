@@ -14,6 +14,9 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import RoutesManagement from "@/pages/admin/routes-management";
 import BusesManagement from "@/pages/admin/buses-management";
 import BookingsManagement from "@/pages/admin/bookings-management";
+import OperatorsManagement from "@/pages/admin/operators-management";
+import OffersManagement from "@/pages/admin/offers-management";
+import AdminSettings from "@/pages/admin/settings";
 
 function Router() {
   return (
@@ -28,6 +31,9 @@ function Router() {
       <Route path="/admin/routes" component={RoutesManagement} />
       <Route path="/admin/buses" component={BusesManagement} />
       <Route path="/admin/bookings" component={BookingsManagement} />
+      <Route path="/admin/operators" component={OperatorsManagement} />
+      <Route path="/admin/offers" component={OffersManagement} />
+      <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />
     </Switch>
   );

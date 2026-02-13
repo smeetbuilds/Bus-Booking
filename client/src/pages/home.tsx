@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Link } from "wouter";
 import {
   Bus,
   MapPin,
@@ -15,6 +16,7 @@ import {
   Headphones,
   Tag,
   Ticket,
+  Settings,
 } from "lucide-react";
 import { popularCities, popularRoutes, offers } from "@/lib/mock-data";
 
@@ -45,6 +47,23 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      <nav className="bg-white dark:bg-card border-b sticky top-0 z-50" data-testid="main-navbar">
+        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between gap-4 h-14">
+          <Link href="/" className="flex items-center gap-2" data-testid="link-home-logo">
+            <Bus className="w-6 h-6 text-primary" />
+            <span className="font-sans font-bold text-lg">BusBooking</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/admin">
+              <Button variant="ghost" size="sm" data-testid="link-admin-panel">
+                <Settings className="h-4 w-4" />
+                Admin
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
       <section
         data-testid="hero-section"
         className="relative py-12 md:py-20 px-4"
@@ -343,9 +362,12 @@ export default function Home() {
             <Bus className="w-5 h-5 text-primary" />
             <span className="font-sans font-bold text-lg">BusBooking</span>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mb-3">
             Book bus tickets online across 2500+ cities in India
           </p>
+          <Link href="/admin" className="text-sm text-muted-foreground underline" data-testid="link-footer-admin">
+            Admin Panel
+          </Link>
         </div>
       </footer>
     </div>
