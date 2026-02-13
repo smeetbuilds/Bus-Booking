@@ -1,10 +1,11 @@
 import { useState, useMemo } from "react";
 import { useParams, useLocation } from "wouter";
-import { buses, generateSeats, type Seat } from "@/lib/mock-data";
+import { buses, generateSeats, routes, type Seat } from "@/lib/mock-data";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,6 +16,9 @@ import {
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import BookingStepper from "@/components/booking-stepper";
+import RouteMap from "@/components/route-map";
+import { useLanguage } from "@/lib/language-context";
+import { useToast } from "@/hooks/use-toast";
 import {
   ArrowRight,
   Clock,
@@ -27,6 +31,8 @@ import {
   AlertCircle,
   ThumbsUp,
   User,
+  Bell,
+  Mail,
 } from "lucide-react";
 
 const MAX_SEATS = 6;
@@ -64,9 +70,57 @@ function SteeringWheel() {
   );
 }
 
+function WaitlistCard({ busName }: { busName: string }) {
+  const { toast } = useToast();
+  const [email, setEmail] = useState("");
+  const [joined, setJoined] = useState(false);
+
+  const handleJoinWaitlist = () => {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({ title: "Please enter a valid email", variant: "destructive" });
+      return;
+    }
+    setJoined(true);
+    toast({ title: "You're on the waitlist!", description: `We'll notify you at ${email} when seats become available.` });
+  };
+
+  if (joined) {
+    return (
+      <Card data-testid="waitlist-card">
+        <CardContent className="p-4 text-center">
+          <Bell className="h-8 w-8 text-primary mx-auto mb-2" />
+          <p className="font-medium text-sm">You're on the waitlist!</p>
+          <p className="text-xs text-muted-foreground mt-1">We'll email you when seats open up for {busName}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card data-testid="waitlist-card">
+      <CardContent className="p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Bell className="h-4 w-4 text-primary" />
+          <span className="font-medium text-sm">Bus fully booked? Join the waitlist!</span>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">Get notified when seats become available</p>
+        <div className="flex gap-2">
+          <Input type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="input-waitlist-email" />
+          <Button size="sm" onClick={handleJoinWaitlist} data-testid="button-join-waitlist">
+            <Mail className="h-3.5 w-3.5" />
+            Notify Me
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function BookPage() {
   const params = useParams<{ busId: string }>();
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
+  const { toast } = useToast();
 
   const bus = buses.find((b) => b.id === params.busId);
 
@@ -527,6 +581,16 @@ export default function BookPage() {
             </div>
           </CardContent>
         </Card>
+
+        <RouteMap
+          from={bus.from}
+          to={bus.to}
+          boardingPoints={bus.boardingPoints}
+          droppingPoints={bus.droppingPoints}
+          duration={bus.duration}
+        />
+
+        <WaitlistCard busName={bus.name} />
 
         <Card data-testid="reviews-section">
           <CardHeader className="pb-3">
