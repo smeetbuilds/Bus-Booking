@@ -73,7 +73,7 @@ export default function CancelBookingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0">
       <Navbar showBack />
 
       <div

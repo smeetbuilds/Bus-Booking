@@ -67,7 +67,7 @@ export default function LoginPage() {
 
   if (isLoggedIn && user) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0">
         <Navbar showBack />
         <div className="flex-1 flex items-center justify-center p-4">
           <Card className="w-full max-w-md" data-testid="card-profile">
@@ -133,7 +133,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0">
       <Navbar showBack />
       <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md" data-testid="card-auth">

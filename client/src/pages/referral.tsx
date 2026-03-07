@@ -47,7 +47,7 @@ export default function ReferralPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col" data-testid="page-referral">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0" data-testid="page-referral">
       <Navbar showBack />
       <div className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
         <div className="text-center">

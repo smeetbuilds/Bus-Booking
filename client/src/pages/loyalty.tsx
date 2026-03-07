@@ -46,7 +46,7 @@ export default function LoyaltyPage() {
   const nextTier = tiers.find((t) => t.minPoints > points);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col" data-testid="page-loyalty">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0" data-testid="page-loyalty">
       <Navbar showBack />
       <div className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
         <div className="text-center">

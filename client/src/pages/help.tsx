@@ -133,7 +133,7 @@ export default function HelpPage() {
   })).filter((cat) => cat.faqs.length > 0);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0">
       <Navbar showBack />
 
       <div

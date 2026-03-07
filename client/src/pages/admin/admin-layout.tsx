@@ -37,12 +37,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <SidebarProvider style={style as React.CSSProperties}>
-      <div className="flex h-screen w-full" data-testid="admin-layout">
-        <Sidebar data-testid="admin-sidebar">
+      <div className="flex h-screen w-full overflow-hidden" data-testid="admin-layout">
+        <Sidebar data-testid="admin-sidebar" collapsible="icon">
           <SidebarHeader className="p-4">
             <Link href="/admin" data-testid="link-admin-branding">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-sm shrink-0">
                   <Bus className="h-4 w-4 text-primary-foreground" />
                 </div>
                 <span className="text-lg font-bold text-sidebar-foreground">BusAdmin</span>
@@ -86,13 +86,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </SidebarFooter>
         </Sidebar>
-        <div className="flex flex-col flex-1">
-          <header className="flex items-center gap-2 border-b p-3 sticky top-0 z-50 bg-background" data-testid="admin-header">
+        <div className="flex flex-col flex-1 min-w-0">
+          <header className="flex items-center gap-2 border-b p-3 sticky top-0 z-50 bg-background/95 backdrop-blur-sm" data-testid="admin-header">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
             <Separator orientation="vertical" className="h-5" />
-            <h1 className="text-lg font-semibold" data-testid="text-admin-title">Admin Panel</h1>
+            <h1 className="text-sm sm:text-lg font-semibold" data-testid="text-admin-title">Admin Panel</h1>
           </header>
-          <main className="flex-1 overflow-auto p-6" data-testid="admin-main-content">
+          <main className="flex-1 overflow-auto p-4 md:p-6" data-testid="admin-main-content">
             {children}
           </main>
         </div>

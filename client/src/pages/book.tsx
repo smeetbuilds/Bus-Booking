@@ -324,7 +324,7 @@ export default function BookPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col" data-testid="page-book">
+    <div className="min-h-screen bg-background flex flex-col pb-mobile-nav md:pb-0" data-testid="page-book">
       <Navbar showBack />
       <div className="max-w-6xl mx-auto p-4 space-y-4 w-full flex-1">
         <BookingStepper currentStep={0} />
@@ -460,7 +460,7 @@ export default function BookPage() {
           </div>
 
           <div className="lg:col-span-1">
-            <Card className="sticky top-4" data-testid="selected-seats-panel">
+            <Card className="sticky top-32 hidden lg:block" data-testid="selected-seats-panel">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Selected Seats</CardTitle>
               </CardHeader>
@@ -591,6 +591,30 @@ export default function BookPage() {
         />
 
         <WaitlistCard busName={bus.name} />
+
+        {/* Mobile sticky bottom bar */}
+        {selectedSeats.length > 0 && (
+          <div className="md:hidden fixed bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] left-0 right-0 z-30 px-4 pb-2">
+            <div className="bg-card border rounded-xl shadow-xl p-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">{selectedSeats.length} seat{selectedSeats.length > 1 ? "s" : ""} · {selectedSeats.map(s => s.number).join(", ")}</p>
+                <p className="font-bold text-lg text-primary" data-testid="text-total-price-mobile">Rs.{totalPrice}</p>
+              </div>
+              <Button
+                className="font-semibold gap-1"
+                disabled={!boardingPoint || !droppingPoint}
+                onClick={handleContinue}
+                data-testid="button-continue-mobile"
+              >
+                Continue
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+            {(!boardingPoint || !droppingPoint) && (
+              <p className="text-[10px] text-muted-foreground text-center mt-1">Select boarding and dropping points first</p>
+            )}
+          </div>
+        )}
 
         <Card data-testid="reviews-section">
           <CardHeader className="pb-3">
